@@ -71,6 +71,18 @@ Browse the API documentation at `http://127.0.0.1:8000/docs` and the dashboard a
 
 **Important:** imports initialize FinBERT on API startup, potentially downloading model weights and consuming memory. The data and SEC disclosure endpoints require working upstream services. These commands are the intended developer entry points, not a guarantee all endpoints currently succeed.
 
+## Running tests
+
+From the repository root, with the local development environment activated:
+
+```bash
+python -m unittest discover -s tests -p 'test_*.py' -v
+```
+
+Check the final test summary for skipped tests as well as failures. The pandas-based numerical tests are skipped when pandas is unavailable, so a successful exit alone does not establish numerical correctness. For financial-model changes, run with the project dependencies installed and confirm those tests actually execute.
+
+The [daily repository reports](docs/daily_checks/) record syntax, compilation and unit-test results for a specific baseline commit. They do not establish end-to-end API functionality or financial accuracy.
+
 ## Known limitations and planned improvements
 
 - **SEC disclosures:** replace/validate the `EntityRiskFactors` company-concept request in `text_loader.py` against actual EDGAR 10-K filings; add a compliant descriptive User-Agent, request backoff, caching, and reproducible fixture tests.
