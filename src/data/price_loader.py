@@ -13,5 +13,7 @@ class PriceFetcher:
     def fetch(self, tickers: List[str], start: str = "2023-01-01") -> pd.DataFrame:
         log.info("Fetching %s", tickers)
         df = yf.download(tickers, start=start, group_by="ticker", progress=False)
+        if df.empty:
+            raise ValueError("Market data download returned no rows or columns")
         df.to_parquet(self.out_path)
         return df
