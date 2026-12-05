@@ -43,3 +43,18 @@ class TestPriceFetcher(unittest.TestCase):
             frame.to_parquet.assert_called_once_with(path)
         download.assert_called_once_with(["AAPL"], start="2024-01-01",
                                          group_by="ticker", progress=False)
+
+    def test_download_exception_preserves_cache(self):
+        frame = Mock(empty=False)
+        fetcher, download = load_fetcher(frame)
+        failure = TimeoutError("market data request timed out")
+        download.side_effect = failure
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "prices.parquet"
+            path.write_bytes(b"existing cache")
+            with self.assertRaises(TimeoutError) as caught:
+                fetcher(path).fetch(["AAPL"])
+            self.assertIs(caught.exception, failure)
+            self.assertEqual(path.read_bytes(), b"existing cache")
+        frame.to_parquet.assert_not_called()
+        download.assert_called_once()
