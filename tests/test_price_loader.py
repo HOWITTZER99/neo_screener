@@ -58,3 +58,15 @@ class TestPriceFetcher(unittest.TestCase):
             self.assertEqual(path.read_bytes(), b"existing cache")
         frame.to_parquet.assert_not_called()
         download.assert_called_once()
+
+    def test_constructor_creates_nested_cache_directory_without_download(self):
+        frame = Mock()
+        fetcher, download = load_fetcher(frame)
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "nested" / "cache" / "prices.parquet"
+            self.assertFalse(path.parent.exists())
+            self.assertEqual(fetcher(path).out_path, path)
+            self.assertTrue(path.parent.is_dir())
+            self.assertFalse(path.exists())
+        download.assert_not_called()
+        frame.to_parquet.assert_not_called()
